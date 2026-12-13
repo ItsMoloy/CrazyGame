@@ -5,7 +5,7 @@ import { MainMenu } from './scenes/MainMenu';
 import { Preloader } from './scenes/Preloader';
 import { Shop } from './scenes/Shop';
 import { AUTO, Game, Scale, PHYSICS } from 'phaser';
-
+import Phaser from 'phaser';
 //  Find out more information about the Game Config at:
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 const config = {
