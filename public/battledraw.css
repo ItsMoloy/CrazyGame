@@ -1,0 +1,311 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #0b0f0c;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#app { position: fixed; inset: 0; }
+#game { position: absolute; inset: 0; display: block; touch-action: none; cursor: none; }
+#ui { position: absolute; inset: 0; pointer-events: none; }
+#ui > * { pointer-events: auto; }
+
+/* ---------- top-right circular buttons ---------- */
+.top-right {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    gap: 10px;
+}
+
+.cbtn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease, background 0.15s;
+    padding: 0;
+}
+.cbtn:hover { transform: scale(1.1); background: #fff; }
+.cbtn:active { transform: scale(0.94); }
+.cbtn svg { width: 20px; height: 20px; fill: #2d3436; }
+.cbtn.off { background: #dfe6e9; }
+.cbtn.off svg { fill: #b2bec3; }
+
+/* ---------- team score ---------- */
+.scoreboard {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: none;
+    gap: 10px;
+    align-items: center;
+    background: rgba(255,255,255,0.9);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-weight: 800;
+    font-size: 15px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+}
+.scoreboard.show { display: flex; }
+.scoreboard .red { color: #e03131; }
+.scoreboard .blue { color: #1971c2; }
+.scoreboard .vs { color: #868e96; font-size: 12px; }
+
+/* ---------- bottom toolbar ---------- */
+.bottom-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    max-width: 98vw;
+}
+
+.panel {
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    justify-content: center;
+    max-width: 98vw;
+}
+
+.tabs { display: flex; gap: 3px; background: #eef1f4; border-radius: 10px; padding: 3px; }
+.tab {
+    border: none; background: transparent; padding: 5px 10px;
+    border-radius: 8px; font-weight: 700; font-size: 11px;
+    color: #636e72; cursor: pointer; transition: all 0.15s;
+}
+.tab.active { background: #fff; color: #2d3436; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+
+.cards { display: flex; gap: 5px; flex-wrap: nowrap; justify-content: center; }
+.pcard, .tcard {
+    position: relative;
+    width: 62px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background: #f8f9fa;
+    padding: 5px 2px 4px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s;
+    font-family: inherit;
+    flex-shrink: 0;
+}
+.pcard:hover, .tcard:hover { transform: translateY(-2px); }
+.pcard.active, .tcard.active { border-color: #4dabf7; background: #fff; box-shadow: 0 4px 10px rgba(77,171,247,0.3); }
+.pcard .icon { width: 26px; height: 34px; margin: 0 auto 2px; display: block; }
+.pcard .nm { font-size: 10px; font-weight: 800; color: #2d3436; }
+.pcard .role { display: none; }
+.badge {
+    position: absolute; top: -6px; right: -6px;
+    background: #e03131; color: #fff;
+    font-size: 10px; font-weight: 800;
+    min-width: 18px; height: 18px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+}
+.badge.zero { background: #adb5bd; }
+
+.tcard { width: 56px; }
+.tcard .icon { width: 26px; height: 26px; margin: 0 auto 2px; border-radius: 7px; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:900; color:#fff; }
+.tcard .nm { font-size: 9px; font-weight: 800; color: #2d3436; }
+
+/* ---------- controls row ---------- */
+.controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.brush-wrap { display: flex; align-items: center; gap: 6px; }
+.brush-wrap label { font-size: 10px; font-weight: 700; color: #636e72; }
+.brush-wrap input[type=range] { width: 80px; accent-color: #4dabf7; cursor: pointer; }
+.brush-size-val { font-size: 10px; font-weight: 800; color: #4dabf7; min-width: 22px; text-align: center; }
+
+.team-toggle { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.team-toggle .lbl { font-size: 10px; font-weight: 800; color: #2d3436; }
+.switch { position: relative; width: 40px; height: 22px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider-sw {
+    position: absolute; inset: 0; border-radius: 999px;
+    background: #ced4da; transition: background 0.2s; cursor: pointer;
+}
+.slider-sw::before {
+    content: ''; position: absolute; width: 16px; height: 16px;
+    left: 3px; top: 3px; border-radius: 50%;
+    background: #fff; transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+.switch input:checked + .slider-sw { background: #e03131; }
+.switch input:checked + .slider-sw::before { transform: translateX(18px); }
+
+.start-btn {
+    border: none; border-radius: 999px;
+    background: linear-gradient(135deg, #ff6b6b, #e03131);
+    color: #fff; font-weight: 900; font-size: 13px;
+    padding: 8px 16px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(224,49,49,0.4);
+    transition: transform 0.12s, box-shadow 0.2s;
+    letter-spacing: 0.5px;
+}
+.start-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 20px rgba(224,49,49,0.5); }
+.start-btn:active { transform: scale(0.96); }
+.start-btn:disabled { background: #ced4da; box-shadow: none; cursor: default; transform: none; }
+.start-btn.hidden { display: none; }
+
+/* ---------- hints & banner ---------- */
+.hint {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.55);
+    color: rgba(255,255,255,0.9);
+    font-size: 12px; font-weight: 600;
+    padding: 7px 16px; border-radius: 999px;
+    backdrop-filter: blur(4px);
+    white-space: nowrap;
+    transition: opacity 0.4s;
+}
+.hint.fade { opacity: 0; }
+
+.banner {
+    position: absolute;
+    top: 22%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    font-size: 44px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 6px 30px rgba(0,0,0,0.6);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+    text-align: center;
+}
+.banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.banner .sub { font-size: 16px; font-weight: 700; display: block; margin-top: 6px; opacity: 0.9; }
+.banner.red { color: #ff8787; }
+.banner.blue { color: #74c0fc; }
+
+.banner.setup {
+    font-size: 26px;
+    background: rgba(0,0,0,0.6);
+    padding: 18px 34px;
+    border-radius: 20px;
+    backdrop-filter: blur(6px);
+}
+
+/* ---- survival game-over flashcard ---- */
+.gameover {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 12, 10, 0.72);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    animation: goFade 0.3s ease;
+}
+.gameover.hidden { display: none; }
+@keyframes goFade { from { opacity: 0; } to { opacity: 1; } }
+.go-card {
+    background: #fdfdf8;
+    border-radius: 22px;
+    padding: 26px 40px 30px;
+    text-align: center;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.55);
+    max-width: 380px;
+    animation: goPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes goPop { from { transform: scale(0.7) rotate(-3deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+.go-pic {
+    height: 170px;
+    margin: -60px auto 4px;
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,0.35));
+}
+.go-title { font-size: 30px; font-weight: 900; color: #2b2b2b; letter-spacing: 1px; }
+.go-type { font-size: 15px; font-weight: 800; color: #e03131; margin: 2px 0 14px; }
+.go-stats { display: flex; gap: 18px; justify-content: center; margin-bottom: 12px; }
+.go-stats div { display: flex; flex-direction: column; }
+.go-stats b { font-size: 24px; font-weight: 900; color: #1864ab; }
+.go-stats span { font-size: 11px; font-weight: 700; color: #868e96; text-transform: uppercase; letter-spacing: 0.5px; }
+.go-best { font-size: 13px; font-weight: 800; color: #2f9e44; margin-bottom: 16px; }
+.go-btn {
+    background: #2b8a3e;
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 28px;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.12s;
+}
+.go-btn:hover { background: #2f9e44; transform: scale(1.05); }
+
+/* ---------- mobile ---------- */
+@media (max-width: 720px) {
+    .top-right { top: 10px; right: 10px; gap: 6px; }
+    .cbtn { width: 40px; height: 40px; }
+    .cbtn svg { width: 17px; height: 17px; }
+    .scoreboard { top: 10px; left: 10px; padding: 6px 12px; font-size: 13px; }
+    .hint {
+        top: 62px; font-size: 10px; padding: 6px 10px;
+        max-width: 84vw; white-space: normal; text-align: center; line-height: 1.3;
+    }
+    .banner { font-size: 26px; }
+    .banner .sub { font-size: 12px; }
+    .banner.setup { font-size: 17px; padding: 12px 18px; }
+    .bottom-bar { bottom: 4px; width: 100%; }
+    .panel {
+        flex-wrap: wrap; justify-content: center; row-gap: 4px;
+        padding: 5px 8px; border-radius: 10px; gap: 5px;
+        max-width: 96vw;
+    }
+    /* player cards get their own swipeable row */
+    .cards {
+        order: 3; width: 100%;
+        overflow-x: auto; scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        justify-content: flex-start;
+        padding: 2px 2px 4px;
+    }
+    .cards::-webkit-scrollbar { display: none; }
+    .pcard { width: 46px; padding: 4px 1px 3px; }
+    .pcard .icon { width: 21px; height: 29px; }
+    .pcard .nm { font-size: 8px; }
+    .tcard { width: 44px; }
+    .tcard .icon { width: 19px; height: 19px; font-size: 11px; }
+    .tcard .nm { font-size: 8px; }
+    .tab { padding: 5px 8px; font-size: 10px; }
+    .controls { gap: 5px; }
+    .brush-wrap input[type=range] { width: 54px; }
+    .brush-wrap label, .team-toggle .lbl { font-size: 9px; }
+    .start-btn { font-size: 11px; padding: 7px 12px; }
+    .switch { width: 36px; height: 20px; }
+    .go-card { padding: 18px 22px 22px; max-width: 86vw; }
+    .go-pic { height: 120px; margin-top: -44px; }
+    .go-title { font-size: 22px; }
+}
